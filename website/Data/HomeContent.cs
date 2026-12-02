@@ -109,6 +109,7 @@ namespace website.Data
                 {
                     "GPU-accelerated 3D visualisation with PyVista, VTK and VMTK",
                     "Models the forces on each wire joint as the stent opens",
+                    "I finished it afterwards in my own time as vsw, which is open source",
                 },
                 new[] { "Python", "VMTK", "PyVista", "GPU" },
                 "/projects/medical-simulation", "Read the case study →", "link", 64.77, 34.14),

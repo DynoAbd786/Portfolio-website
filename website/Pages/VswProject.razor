@@ -1,0 +1,118 @@
+@page "/projects/vsw"
+@using website.Data
+
+@* Facts from the vsw README, its batch report (docs/results/aneurisk-report-user-led.md) and its open GitHub issues.
+   Images are rendered from a saved run of Aneurisk case 0033: a side-wall aneurysm on one parent artery. *@
+<ProjectPage Url="/projects/vsw" Kicker="Personal Project · Open Source">
+    <Links>
+        <a href="https://github.com/DynoAbd786/vsw" target="_blank" rel="noopener" class="btn-ghost">
+            <i class="fab fa-github mr-2" aria-hidden="true"></i>Source on GitHub
+        </a>
+        <a href="/projects/medical-simulation" class="btn-ghost">The internship it came from</a>
+    </Links>
+    <ChildContent>
+                <p class="max-w-3xl text-lg leading-relaxed text-slate-300">
+                    vsw places a braided flow-diverter stent inside a 3D model of a patient's blood vessel and opens it against the wall.
+                    My 2025 internship stopped short of exactly that step, so in November 2026 I started again from scratch in my own time and finished it.
+                    It is a research tool, not for clinical use.
+                </p>
+
+                <ProjectFigure Src="images/projects/vsw/deployed.webp" Width="1600" Height="1000"
+                               Alt="A braided stent, drawn in orange wire, sitting inside a curved artery and running across the opening of a large aneurysm."
+                               Caption="A deployed stent in a vessel from the Aneurisk set. It sits in the parent artery and crosses the opening of the aneurysm behind it." />
+
+                <ProjectSection Title="Where the internship left off" Icon="fas fa-rotate-left">
+                    <p class="mb-4 leading-relaxed text-slate-300">
+                        The <a href="/projects/medical-simulation" class="text-cy hover:underline">internship tool</a> could load a vessel, find its centrelines and build a stent model.
+                        It stalled at fitting the stent to the wall. The expansion loop measured each point's distance to the wall one at a time in Python,
+                        and it only knew how far away the wall was, not which side of it a point was on. Wires could pass straight through.
+                    </p>
+                    <p class="leading-relaxed text-slate-300">
+                        vsw is a new core, not a patch. The expansion runs on the GPU with NVIDIA Warp, and a winding-number test says whether a point is inside the vessel,
+                        so a wire stops one wire radius short of the wall.
+                    </p>
+                </ProjectSection>
+
+                <ProjectSection Title="How a deployment works" Icon="fas fa-list-ol">
+                    <ol class="mb-6 space-y-3 text-slate-300">
+                        <li><span class="font-semibold text-slate-100">1. Load a vessel.</span> Any STL, VTP, OBJ or VTK surface. vsw finds the open ends and caps them, you label each one inlet or outlet, and VMTK computes the centrelines.</li>
+                        <li><span class="font-semibold text-slate-100">2. Place the stent.</span> You pick the path, where the far end lands and the device size. Click the aneurysm and vsw suggests a stent that covers its opening with 3 mm to spare on each side, for you to adjust.</li>
+                        <li><span class="font-semibold text-slate-100">3. Unsheathe it.</span> The stent leaves the catheter far end first. Each ring is released in turn and opens until it touches the wall or reaches the device's rated size.</li>
+                        <li><span class="font-semibold text-slate-100">4. Lay the braid.</span> The 48 wires are laid ring by ring so they stay evenly spaced and each keeps its design length. A braided stent gets longer when it opens less than its rated size, and the model follows that.</li>
+                        <li><span class="font-semibold text-slate-100">5. Read the result.</span> You get the vessel and stent together, a replay of the unsheathing, and a list of checks.</li>
+                    </ol>
+                    <ProjectFigure Src="images/projects/vsw/braid.webp" Width="1600" Height="1000"
+                                   Alt="Close-up of the braided wires following a bend in the artery, with the aneurysm wall visible behind them."
+                                   Caption="The braid close up. Each wire is 30 µm thick." />
+                </ProjectSection>
+
+                <ProjectSection Title="You decide, it checks" Icon="fas fa-clipboard-check">
+                    <p class="mb-4 leading-relaxed text-slate-300">
+                        Early versions refused any plan that fell outside a device's usual limits. A research tool shouldn't make that decision for you,
+                        and stents are sometimes placed outside those limits on purpose. So vsw deploys what you ask for and tells you what it found.
+                        Only a stent that would run past the end of the vessel is blocked.
+                    </p>
+                    <p class="mb-3 leading-relaxed text-slate-300">Every check is one of two kinds:</p>
+                    <ul class="space-y-3 text-slate-300">
+                        <li>• <span class="font-semibold text-slate-100">Tool faults</span> mean vsw got something wrong: a wire through the wall (sampled every 2 µm), a wire that isn't its design length, or an output that isn't watertight.</li>
+                        <li>• <span class="font-semibold text-slate-100">Findings</span> describe what happened in this anatomy: wires sitting off the wall, kinks, an end squeezed by a narrow vessel, and how much metal covers each opening the stent crosses.</li>
+                    </ul>
+                </ProjectSection>
+
+                <ProjectSection Title="Ready for a flow simulation" Icon="fas fa-water">
+                    <p class="mb-6 leading-relaxed text-slate-300">
+                        The point of placing a flow diverter is to change the blood flow, so each run also exports the fluid domain: the inside of the vessel as one sealed solid with the wires cut out of it.
+                        The surface is split into named patches for the wall, the stent and each inlet and outlet, in the layout OpenFOAM's snappyHexMesh reads.
+                        Nothing in vsw runs the flow simulation yet. My <a href="/vascular-blood-flow" class="text-cy hover:underline">dissertation</a> worked on that side, simulating blood flow in aneurysms.
+                    </p>
+                    <ProjectFigure Src="images/projects/vsw/fluid.webp" Width="1600" Height="1000"
+                                   Alt="The whole vessel tree drawn faintly, with the stent in orange and each open end capped and labelled as an outlet."
+                                   Caption="The exported fluid domain for the same vessel, with its outlet patches labelled." />
+                </ProjectSection>
+
+                <ProjectSection Title="Tried on 103 real vessels" Icon="fas fa-vials">
+                    <p class="mb-4 leading-relaxed text-slate-300">
+                        I test it against the 103 vessels of the Aneurisk repository. These are aneurysm geometries, not stenting candidates,
+                        and many would never get a flow diverter. So the batch is a regression check on the tool, not a score.
+                    </p>
+                    <ul class="space-y-3 text-slate-300">
+                        <li>• 98 of the 103 deploy. 31 are within every usual limit and 67 come with findings about the anatomy.</li>
+                        <li>• 4 fail because the input surface isn't a closed manifold, so no fluid domain can be built. A fix for those is in progress.</li>
+                        <li>• A vessel takes a median of 14.7 seconds from file to result on an RTX 5090, centrelines included.</li>
+                    </ul>
+                </ProjectSection>
+
+                <ProjectSection Title="Desktop app and command line" Icon="fas fa-desktop">
+                    <p class="mb-4 leading-relaxed text-slate-300">
+                        The desktop app is a Qt6 window laid out like the internship's app.
+                        The toolbar always shows the next step. Dragging a slider moves the stent along the vessel and re-checks the fit as you go,
+                        and after a deployment you can scrub through the unsheathing frame by frame.
+                    </p>
+                    <p class="leading-relaxed text-slate-300">
+                        Everything the app does is also a command, <code class="font-mono text-sm text-slate-200">vsw deploy</code>, with exit codes that say whether the run was within limits.
+                        <code class="font-mono text-sm text-slate-200">vsw batch</code> runs a whole folder of vessels.
+                    </p>
+                </ProjectSection>
+
+                <ProjectSection Title="What's next" Icon="fas fa-road">
+                    <ul class="space-y-3 text-slate-300">
+                        <li>• <span class="font-semibold text-slate-100">Telescoping.</span> Two overlapping flow diverters, for vessels that taper too much for one device.</li>
+                        <li>• <span class="font-semibold text-slate-100">Y-stenting.</span> Two stents in a Y for aneurysms that sit where a vessel splits.</li>
+                        <li>• <span class="font-semibold text-slate-100">Balloon-expandable stents.</span> A second device family that is forced open to a set diameter and stays there.</li>
+                    </ul>
+                </ProjectSection>
+
+                <ProjectSection Title="Built with" Icon="fas fa-tools">
+                    <div class="flex flex-wrap gap-3">
+                        <span class="chip">Python 3.12</span>
+                        <span class="chip">NVIDIA Warp</span>
+                        <span class="chip">VMTK</span>
+                        <span class="chip">VTK</span>
+                        <span class="chip">PyVista</span>
+                        <span class="chip">PySide6 (Qt6)</span>
+                        <span class="chip">manifold3d</span>
+                        <span class="chip">pytest</span>
+                    </div>
+                </ProjectSection>
+    </ChildContent>
+</ProjectPage>

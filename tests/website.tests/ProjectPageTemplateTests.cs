@@ -18,7 +18,7 @@ public class ProjectPageTemplateTests : IClassFixture<SiteFactory>
     // Every project page, all on the shared template
     public static readonly string[] AllRoutes =
     {
-        "/projects/machine-learning", "/projects/medical-simulation",
+        "/projects/machine-learning", "/projects/medical-simulation", "/projects/vsw",
         "/projects/3d-reconstruction", "/projects/pnanolocz", "/projects/distributed-systems",
         "/projects/home-lab", "/projects/synergy", "/projects/hireforge", "/projects/formula-student-ai",
         "/projects/data-mining", "/projects/numerical-computation", "/projects/mental-health-app",
