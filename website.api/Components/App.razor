@@ -1,6 +1,8 @@
 @inject NavigationManager Navigation
 @inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Environment
 @inject IConfiguration Configuration
+@inject website.Data.ProjectService Projects
+@using website.api.Services
 
 <!DOCTYPE html>
 <html lang="en">
@@ -9,30 +11,36 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 
-    <!-- SEO Meta Tags -->
-    <meta name="description"
-        content="Software engineer and First-Class MEng CS &amp; AI graduate (University of Leeds) building developer tools, AI systems and scientific software." />
+    <!-- What search engines and link previews read: PageHead has each page's title and description -->
+    <meta name="description" content="@head.Description" />
     <meta name="keywords"
         content="Muhammad Kashif Khan, Portfolio, Software Engineer, AI Engineer, Computer Science, University of Leeds, Machine Learning, Computer Vision, Cloud, Blazor, ASP.NET Core" />
     <meta name="author" content="Muhammad Kashif Khan" />
     <meta name="robots" content="index, follow" />
 
     <!-- Open Graph Meta Tags -->
-    <meta property="og:title" content="Muhammad Kashif Khan - Portfolio" />
-    <meta property="og:description"
-        content="Software engineer and First-Class MEng CS &amp; AI graduate (University of Leeds) building developer tools, AI systems and scientific software." />
+    <meta property="og:title" content="@head.Title" />
+    <meta property="og:description" content="@head.Description" />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://mkkai.dev" />
+    <meta property="og:url" content="@CanonicalUrl" />
     <meta property="og:site_name" content="Muhammad Kashif Khan Portfolio" />
+    <meta property="og:image" content="@PageHead.Image" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="@PageHead.ImageAlt" />
 
     <!-- Twitter Card Meta Tags -->
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Muhammad Kashif Khan - Portfolio" />
-    <meta name="twitter:description"
-        content="Software engineer and First-Class MEng CS &amp; AI graduate (University of Leeds) building developer tools, AI systems and scientific software." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="@head.Title" />
+    <meta name="twitter:description" content="@head.Description" />
+    <meta name="twitter:image" content="@PageHead.Image" />
 
     <!-- Canonical URL -->
     <link rel="canonical" href="@CanonicalUrl" />
+    @if (Path == "/")
+    {
+        @((MarkupString)$"<script type=\"application/ld+json\">{PageHead.PersonJson}</script>")
+    }
     <base href="/" />
     @* Lets .reveal sections start hidden and fade in (site.js); without JS they just show *@
     <script>if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('reveal-ready');</script>
@@ -152,12 +160,19 @@
     [CascadingParameter]
     private HttpContext HttpContext { get; set; } = default!;
 
+    private PageHead head = PageHead.For("/", []);
+
+    private string Path => new Uri(Navigation.Uri).AbsolutePath;
+
+    protected override async Task OnInitializedAsync() =>
+        head = PageHead.For(Path, await Projects.GetProjectsAsync());
+
     private string? UmamiWebsiteId =>
-        Environment.EnvironmentName == "Production" && new Uri(Navigation.Uri).AbsolutePath != "/chat-panel"
+        Environment.EnvironmentName == "Production" && Path != "/chat-panel"
         && Configuration["Umami:WebsiteId"] is { Length: > 0 } id ? id : null;
 
     // Each page is its own canonical URL; the query string never is
-    private string CanonicalUrl => "https://mkkai.dev" + new Uri(Navigation.Uri).AbsolutePath;
+    private string CanonicalUrl => PageHead.Site + Path;
 
     // Blazor's import map (fingerprinted JS, including js/workshop) plus bare specifiers for three.js,
     // which only the homepage's workshop scene imports
