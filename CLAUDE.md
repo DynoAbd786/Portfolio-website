@@ -116,6 +116,7 @@ Dark ink background, one cyan accent, Inter and JetBrains Mono. Colour tokens (`
 - **`/projects`** (`Projects.razor`): one grid of `ProjectCard`s, filtered by plain links `?field=<slug>&category=<personal|professional|academic>`; unknown values are ignored
 - **Layout**: `MainLayout.razor` with responsive navigation; sets the default `<PageTitle>` (a page's own `<PageTitle>` wins)
 - **Document head**: `website.api/Components/App.razor` (meta tags, per-page canonical URL, CDN fonts/icons, stylesheets). `tailwind.css` is the last stylesheet (as the old CDN script injected it) so utilities override `app.css`, Font Awesome, KaTeX and highlight.js
+- **Search and link previews**: `website.api/Services/PageHead.cs` gives `App.razor` each page's title and description for the description, Open Graph and Twitter tags. A project page uses its `Result`; `/`, `/about`, `/projects` and `/ai-integration` are listed there, so a new non-project page needs an entry (`HeadTests` fails on a repeated description). `og:url` is the canonical URL. The share picture is `wwwroot/images/share.jpg` (1200x630), cut from the workshop still by `tools/render-workshop-still.py` (`--share` redoes only that). The homepage also carries schema.org `Person` data (JSON-LD)
 - **Not found**: `website/Pages/NotFound.razor` (`/not-found`)
 
 ### Project Data Flow
