@@ -154,7 +154,7 @@ namespace website.api.Services
                 new Project
                 {
                     Title = "Flow Diverter Deployment & Medical Simulation Platform",
-                    Description = "A biomedical simulation tool, built in a summer internship, for predicting how flow-diverter stents deploy in patient-specific blood vessels. Built with Python, VMTK and GPU-accelerated visualisation. Vessel analysis, stent models and expansion forces work; the full deployment, with collision against the vessel wall, was left unfinished.",
+                    Description = "A biomedical simulation tool, built in a summer internship, for predicting how flow-diverter stents deploy in patient-specific blood vessels. Built with Python, VMTK and GPU-accelerated visualisation. Vessel analysis, stent models and expansion forces work; the full deployment, with collision against the vessel wall, was left unfinished. I later rebuilt and finished it as a personal project, vsw.",
                     ImageUrl = "https://placehold.co/600x400/1a1a1a/ffffff?text=Medical+Sim",
                     ProjectUrl = "/projects/medical-simulation",
                     Tags = new[] { "Python 3.10", "VMTK", "PyVista", "PyQt6", "Medical Imaging", "GPU Computing", "Biomedical Engineering", "Docker" },
@@ -162,6 +162,20 @@ namespace website.api.Services
                     Fields = new[] { ProjectField.ScientificBiomedical, ProjectField.VisionGraphics },
                     Result = "Built a GPU-accelerated tool for simulating flow-diverter stents in blood vessels, with stent models and joint-level expansion forces.",
                     IsFeatured = true
+                },
+                new Project
+                {
+                    Title = "vsw: Virtual Flow-Diverter Stent Deployment",
+                    Description = "An open-source research tool that deploys a braided flow-diverter stent inside a 3D model of a patient's blood vessel. It finishes what my 2025 internship left open, fitting the stent to the vessel wall, and I rebuilt it from scratch in my own time. You place the stent, it opens on the GPU, and the result comes with checks and a fluid domain ready for a flow simulation. Python, NVIDIA Warp, VMTK and a Qt6 desktop app. Research use only, not for clinical use.",
+                    ImageUrl = "https://placehold.co/600x400/1a1a1a/ffffff?text=vsw",
+                    ProjectUrl = "/projects/vsw",
+                    GitHubUrl = "https://github.com/DynoAbd786/vsw",
+                    Tags = new[] { "Python", "NVIDIA Warp", "VMTK", "PyVista", "PySide6 (Qt6)", "GPU Computing", "Open Source" },
+                    Category = ProjectCategory.Personal,
+                    Fields = new[] { ProjectField.ScientificBiomedical, ProjectField.VisionGraphics },
+                    Result = "Finished my internship's stent simulation in my own time: it deploys a braided stent in a patient's vessel in about 15 seconds.",
+                    IsFeatured = true,
+                    IsInDevelopment = true
                 },
                 new Project
                 {
