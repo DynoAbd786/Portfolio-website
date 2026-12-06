@@ -23,7 +23,7 @@ namespace website.Data
     // Synergy and HireForge from their own repositories.
     public static class HomeContent
     {
-        public static bool OpenToWork => true;
+        public static bool OpenToWork => false;
 
         // The strip under the hero: what I work with, from the CV and the projects
         public static IReadOnlyList<StackGroup> Stack { get; } = new[]

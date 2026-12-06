@@ -1,5 +1,6 @@
 using System.Text.Json;
 using AngleSharp.Dom;
+using website.Data;
 
 namespace website.tests;
 
@@ -21,7 +22,9 @@ public class HomePageTests : IClassFixture<SiteFactory>
         Assert.Equal("Muhammad Kashif-Khan", System.Text.RegularExpressions.Regex.Replace(doc.QuerySelector("h1")!.TextContent, @"\s+", " ").Trim());
         Assert.NotNull(doc.QuerySelector("main a[href=\"#work\"]"));
         Assert.NotNull(doc.QuerySelector("main a[href^=\"/docs/Muhammad-Kashif-Khan-CV.pdf\"]"));
-        Assert.Contains("Open to graduate software & AI roles", doc.QuerySelector("main")!.TextContent);
+        var main = doc.QuerySelector("main")!.TextContent;
+        if (HomeContent.OpenToWork) Assert.Contains("Open to graduate software & AI roles", main);
+        else Assert.DoesNotContain("Open to graduate", main);
     }
 
     [Fact]
