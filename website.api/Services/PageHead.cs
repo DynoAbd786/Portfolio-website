@@ -21,7 +21,7 @@ public sealed record PageHead(string Title, string Description)
     {
         ["/"] = new($"{Name} · Software Engineer", HomeDescription),
         ["/about"] = new($"About · {Name}",
-            "I'm a software engineer with a First-Class MEng in Computer Science with AI from the University of Leeds, looking for a graduate role."),
+            "I'm a software engineer with a First-Class MEng in Computer Science with AI from the University of Leeds. In my own time I'm building tools for working with AI coding agents."),
         ["/projects"] = new($"Work · {Name}",
             "Internships, coursework and things I've built on my own, across six fields."),
         ["/ai-integration"] = new($"AI on this site · {Name}",

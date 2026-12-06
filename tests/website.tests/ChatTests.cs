@@ -86,7 +86,7 @@ public class ChatTests : IClassFixture<SiteFactory>
         var (client, api) = Client("test-key");
         await Ask(client, new { message = "Tell me about him", history = Array.Empty<object>() });
         var prompt = SystemPrompt(Assert.Single(api.Calls).Body);
-        Assert.Contains("open to work", prompt);
+        Assert.Contains(HomeContent.OpenToWork ? "He is open to work" : "isn't looking for a new role", prompt);
         foreach (var e in HomeContent.Experience) Assert.Contains(e.Title, prompt);
         foreach (var p in HomeContent.Products) Assert.Contains(p.Name, prompt);
         foreach (var item in HomeContent.Stack.SelectMany(g => g.Items)) Assert.Contains(item, prompt);
